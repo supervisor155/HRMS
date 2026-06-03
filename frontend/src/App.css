@@ -1,0 +1,403 @@
+/*
+ * App.css — HRMS D&F Enterprise Ltd
+ * Mobile-first stylesheet using sidebar layout.
+ * Breakpoints: base = mobile, 768px = tablet/desktop
+ *
+ * Sections:
+ *   1. Reset & Base
+ *   2. Sidebar
+ *   3. Layout (app shell, main content)
+ *   4. Top Bar (mobile header)
+ *   5. Buttons
+ *   6. Page Header & Search
+ *   7. Table
+ *   8. Status Badges
+ *   9. Modal & Forms
+ *  10. Login Page
+ *  11. Leave Report
+ *  12. Password Strength
+ *  13. Profile / Change Password panel
+ *  14. Print styles
+ */
+
+/* ── 1. RESET & BASE ─────────────────────────────────────────── */
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+body { font-family: 'Segoe UI', Tahoma, sans-serif; background: #f0f2f5; color: #333; font-size: 15px; }
+a { text-decoration: none; color: inherit; }
+.loading { display: flex; justify-content: center; align-items: center; height: 100vh; font-size: 1.1rem; color: #555; }
+
+/* ── 2. SIDEBAR ──────────────────────────────────────────────── */
+.sidebar {
+  position: fixed;
+  top: 0; left: 0;
+  width: 240px;
+  height: 100vh;
+  background: #1a3c5e;
+  color: white;
+  display: flex;
+  flex-direction: column;
+  z-index: 300;
+  /* Hidden off-screen on mobile by default */
+  transform: translateX(-100%);
+  transition: transform 0.3s ease;
+  overflow-y: auto;
+}
+
+/* Sidebar open state (toggled on mobile via JS) */
+.sidebar.open { transform: translateX(0); }
+
+/* On desktop sidebar is always visible */
+@media (min-width: 768px) {
+  .sidebar { transform: translateX(0); }
+}
+
+.sidebar-brand {
+  padding: 1.25rem 1rem;
+  font-size: 1rem;
+  font-weight: 700;
+  border-bottom: 1px solid rgba(255,255,255,0.1);
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.sidebar-user {
+  padding: 0.75rem 1rem;
+  font-size: 0.82rem;
+  background: rgba(255,255,255,0.07);
+  border-bottom: 1px solid rgba(255,255,255,0.1);
+}
+.sidebar-user .s-username { font-weight: 700; font-size: 0.9rem; }
+.role-badge {
+  display: inline-block;
+  padding: 0.15rem 0.5rem;
+  border-radius: 10px;
+  font-size: 0.72rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  margin-top: 0.2rem;
+}
+.role-admin    { background: #e74c3c; }
+.role-manager  { background: #2980b9; }
+.role-employee { background: #27ae60; }
+
+.sidebar-nav { flex: 1; padding: 0.5rem 0; }
+
+.sidebar-nav a {
+  display: flex;
+  align-items: center;
+  gap: 0.65rem;
+  padding: 0.7rem 1.25rem;
+  color: #b8cfe0;
+  font-size: 0.9rem;
+  transition: background 0.2s, color 0.2s;
+  border-left: 3px solid transparent;
+}
+.sidebar-nav a:hover { background: rgba(255,255,255,0.08); color: white; }
+.sidebar-nav a.active { background: rgba(255,255,255,0.12); color: white; border-left-color: #5dade2; }
+
+.sidebar-section-label {
+  padding: 0.6rem 1.25rem 0.25rem;
+  font-size: 0.7rem;
+  text-transform: uppercase;
+  color: rgba(255,255,255,0.4);
+  letter-spacing: 0.08em;
+}
+
+.sidebar-footer {
+  padding: 0.75rem 1rem;
+  border-top: 1px solid rgba(255,255,255,0.1);
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+}
+.sidebar-footer button {
+  width: 100%;
+  padding: 0.5rem;
+  border: none;
+  border-radius: 6px;
+  cursor: pointer;
+  font-size: 0.85rem;
+  font-weight: 500;
+}
+.btn-change-pw { background: rgba(255,255,255,0.15); color: white; }
+.btn-change-pw:hover { background: rgba(255,255,255,0.25); }
+.btn-logout-side { background: #c0392b; color: white; }
+.btn-logout-side:hover { background: #a93226; }
+
+/* Overlay for mobile sidebar */
+.sidebar-overlay {
+  display: none;
+  position: fixed;
+  inset: 0;
+  background: rgba(0,0,0,0.45);
+  z-index: 299;
+}
+.sidebar-overlay.visible { display: block; }
+
+/* ── 3. LAYOUT ───────────────────────────────────────────────── */
+.app-shell {
+  display: flex;
+  min-height: 100vh;
+}
+
+.main-wrapper {
+  flex: 1;
+  /* On mobile: no left margin (sidebar hidden) */
+  margin-left: 0;
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  transition: margin-left 0.3s ease;
+}
+
+@media (min-width: 768px) {
+  .main-wrapper { margin-left: 240px; }
+}
+
+.main-content {
+  flex: 1;
+  padding: 1rem;
+}
+@media (min-width: 768px) {
+  .main-content { padding: 1.5rem 2rem; }
+}
+
+/* ── 4. TOP BAR (mobile only) ────────────────────────────────── */
+.topbar {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  background: #1a3c5e;
+  color: white;
+  padding: 0.65rem 1rem;
+  position: sticky;
+  top: 0;
+  z-index: 200;
+  box-shadow: 0 2px 6px rgba(0,0,0,0.2);
+}
+.topbar-brand { font-weight: 700; font-size: 0.95rem; flex: 1; }
+
+.hamburger {
+  background: none;
+  border: none;
+  color: white;
+  font-size: 1.4rem;
+  cursor: pointer;
+  line-height: 1;
+  padding: 0.1rem;
+}
+
+/* Hide topbar on desktop — sidebar handles branding */
+@media (min-width: 768px) {
+  .topbar { display: none; }
+}
+
+/* ── 5. BUTTONS ──────────────────────────────────────────────── */
+.btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  padding: 0.5rem 1rem;
+  border: none;
+  border-radius: 6px;
+  cursor: pointer;
+  font-size: 0.88rem;
+  font-weight: 500;
+  transition: opacity 0.2s, transform 0.1s;
+  white-space: nowrap;
+}
+.btn:hover  { opacity: 0.87; }
+.btn:active { transform: scale(0.97); }
+.btn-primary   { background: #2e6da4; color: white; }
+.btn-success   { background: #27ae60; color: white; }
+.btn-danger    { background: #e74c3c; color: white; }
+.btn-warning   { background: #e67e22; color: white; }
+.btn-secondary { background: #7f8c8d; color: white; }
+.btn-sm { padding: 0.3rem 0.6rem; font-size: 0.8rem; }
+
+/* ── 6. PAGE HEADER & SEARCH ─────────────────────────────────── */
+.page-header {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+  margin-bottom: 1.25rem;
+}
+@media (min-width: 600px) {
+  .page-header {
+    flex-direction: row;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+  }
+}
+.page-header h1 { font-size: 1.35rem; color: #1a3c5e; }
+
+.header-actions { display: flex; gap: 0.6rem; flex-wrap: wrap; align-items: center; }
+
+.search-bar {
+  width: 100%;
+  padding: 0.5rem 0.75rem;
+  border: 1px solid #ccc;
+  border-radius: 6px;
+  font-size: 0.9rem;
+}
+@media (min-width: 600px) {
+  .search-bar { width: 260px; }
+}
+.search-bar:focus { outline: none; border-color: #2e6da4; }
+
+/* ── 7. TABLE ────────────────────────────────────────────────── */
+.table-wrap {
+  overflow-x: auto;
+  background: white;
+  border-radius: 8px;
+  box-shadow: 0 1px 6px rgba(0,0,0,0.08);
+  -webkit-overflow-scrolling: touch;
+}
+table { width: 100%; border-collapse: collapse; font-size: 0.88rem; }
+thead { background: #1a3c5e; color: white; }
+th { padding: 0.7rem 0.9rem; text-align: left; white-space: nowrap; font-weight: 600; }
+td { padding: 0.6rem 0.9rem; border-bottom: 1px solid #eee; vertical-align: middle; }
+tr:hover td { background: #f7f9fc; }
+tr:last-child td { border-bottom: none; }
+.actions { display: flex; gap: 0.35rem; flex-wrap: wrap; }
+.no-data { text-align: center; padding: 2.5rem; color: #999; font-size: 0.95rem; }
+
+/* ── 8. STATUS BADGES ────────────────────────────────────────── */
+.badge {
+  display: inline-block;
+  padding: 0.18rem 0.55rem;
+  border-radius: 12px;
+  font-size: 0.75rem;
+  font-weight: 700;
+  text-transform: capitalize;
+  white-space: nowrap;
+}
+.badge-active      { background: #d4efdf; color: #1e8449; }
+.badge-on-leave    { background: #fdebd0; color: #d35400; }
+.badge-blacklisted { background: #fadbd8; color: #c0392b; }
+.badge-dismissed   { background: #f2d7d5; color: #922b21; }
+.badge-resigned    { background: #e8daef; color: #7d3c98; }
+
+/* ── 9. MODAL & FORMS ────────────────────────────────────────── */
+.modal-overlay {
+  position: fixed;
+  inset: 0;
+  background: rgba(0,0,0,0.55);
+  display: flex;
+  align-items: flex-start;
+  justify-content: center;
+  z-index: 400;
+  padding: 1rem;
+  overflow-y: auto;
+}
+@media (min-width: 600px) {
+  .modal-overlay { align-items: center; }
+}
+.modal {
+  background: white;
+  border-radius: 10px;
+  padding: 1.5rem;
+  width: 100%;
+  max-width: 640px;
+  max-height: 90vh;
+  overflow-y: auto;
+  box-shadow: 0 8px 30px rgba(0,0,0,0.2);
+  margin-top: 1rem;
+}
+@media (min-width: 600px) { .modal { margin-top: 0; } }
+.modal h2 { margin-bottom: 1.1rem; color: #1a3c5e; font-size: 1.15rem; }
+.modal-actions { display: flex; justify-content: flex-end; gap: 0.6rem; margin-top: 1.1rem; flex-wrap: wrap; }
+
+/* Form grid: single column on mobile, two on wider screens */
+.form-grid { display: grid; grid-template-columns: 1fr; gap: 0.85rem; }
+@media (min-width: 500px) {
+  .form-grid { grid-template-columns: 1fr 1fr; }
+}
+.form-group { display: flex; flex-direction: column; gap: 0.3rem; }
+.form-group.full { grid-column: 1 / -1; }
+.form-group label { font-size: 0.82rem; font-weight: 600; color: #555; }
+.form-group input,
+.form-group select,
+.form-group textarea {
+  padding: 0.5rem 0.75rem;
+  border: 1px solid #ccc;
+  border-radius: 6px;
+  font-size: 0.9rem;
+  width: 100%;
+}
+.form-group input:focus,
+.form-group select:focus { outline: none; border-color: #2e6da4; box-shadow: 0 0 0 2px rgba(46,109,164,0.15); }
+.form-section-title {
+  grid-column: 1 / -1;
+  font-size: 0.75rem;
+  font-weight: 700;
+  color: #2e6da4;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  border-bottom: 1px solid #dde;
+  padding-bottom: 0.25rem;
+  margin-top: 0.4rem;
+}
+
+.error-msg   { background: #fde8e8; color: #c0392b; padding: 0.5rem 0.75rem; border-radius: 6px; font-size: 0.86rem; margin-bottom: 0.75rem; }
+.success-msg { background: #d4efdf; color: #1e8449; padding: 0.5rem 0.75rem; border-radius: 6px; font-size: 0.86rem; margin-bottom: 0.75rem; }
+
+/* ── 10. LOGIN PAGE ──────────────────────────────────────────── */
+.login-page {
+  min-height: 100vh;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: linear-gradient(135deg, #1a3c5e 0%, #2e6da4 100%);
+  padding: 1rem;
+}
+.login-card {
+  background: white;
+  border-radius: 12px;
+  padding: 2rem 1.5rem;
+  width: 100%;
+  max-width: 400px;
+  box-shadow: 0 10px 40px rgba(0,0,0,0.2);
+}
+@media (min-width: 480px) {
+  .login-card { padding: 2.5rem; }
+}
+.login-card h1 { text-align: center; color: #1a3c5e; margin-bottom: 0.4rem; font-size: 1.8rem; }
+.login-card .subtitle { text-align: center; color: #777; margin-bottom: 1.5rem; font-size: 0.88rem; }
+.login-card .form-group { margin-bottom: 1rem; }
+.login-card .btn { width: 100%; justify-content: center; padding: 0.65rem; margin-top: 0.25rem; font-size: 0.95rem; }
+.login-tabs { display: flex; gap: 0; margin-bottom: 1.25rem; border: 1px solid #ddd; border-radius: 8px; overflow: hidden; }
+.login-tab  { flex: 1; padding: 0.55rem; border: none; background: #f5f5f5; cursor: pointer; font-size: 0.88rem; font-weight: 500; color: #666; }
+.login-tab.active { background: #2e6da4; color: white; }
+
+/* ── 11. LEAVE REPORT ────────────────────────────────────────── */
+.report-card { background: white; border-radius: 8px; overflow: hidden; box-shadow: 0 1px 6px rgba(0,0,0,0.08); }
+.report-header-bar { background: #1a3c5e; color: white; padding: 1.1rem 1.25rem; }
+.report-header-bar h2 { font-size: 1.05rem; }
+.report-header-bar p  { font-size: 0.82rem; margin-top: 0.2rem; opacity: 0.8; }
+.report-summary { padding: 1rem 1.25rem; border-left: 4px solid #2e6da4; display: flex; gap: 2rem; flex-wrap: wrap; }
+.report-summary .total { font-size: 2rem; font-weight: 700; color: #1a3c5e; line-height: 1; }
+.report-summary .label { font-size: 0.8rem; color: #777; margin-top: 0.15rem; }
+.report-dept { margin-top: 1rem; border-radius: 6px; overflow: hidden; box-shadow: 0 1px 4px rgba(0,0,0,0.07); }
+.dept-header { background: #2e6da4; color: white; padding: 0.6rem 1rem; display: flex; justify-content: space-between; align-items: center; font-size: 0.9rem; }
+.dept-count { background: white; color: #2e6da4; border-radius: 10px; padding: 0.1rem 0.55rem; font-size: 0.78rem; font-weight: 700; }
+
+/* ── 12. PASSWORD STRENGTH ───────────────────────────────────── */
+.pw-strength-bars { display: flex; gap: 3px; margin-top: 0.4rem; }
+.pw-bar { flex: 1; height: 4px; border-radius: 2px; background: #e0e0e0; transition: background 0.2s; }
+.pw-label { font-size: 0.76rem; font-weight: 600; margin-top: 0.2rem; }
+.pw-hint  { font-size: 0.74rem; color: #888; margin-top: 0.1rem; }
+
+/* ── 13. CHANGE PASSWORD PANEL ───────────────────────────────── */
+.change-pw-modal .form-grid { grid-template-columns: 1fr; }
+
+/* ── 14. PRINT STYLES ────────────────────────────────────────── */
+@media print {
+  .sidebar, .topbar, .sidebar-overlay,
+  .btn, .page-header .btn, .modal-overlay { display: none !important; }
+  .main-wrapper { margin-left: 0 !important; }
+  .main-content { padding: 0; }
+  body { background: white; }
+}
